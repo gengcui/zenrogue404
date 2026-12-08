@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZenRogue 404</title>
+<meta name="description" content="动则散，静则归。一个关于无常与圆满的互动页面。">
+<meta name="theme-color" content="#e9dfc9">
+<link rel="canonical" href="https://www.zenrogue404.com/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c2742'/%3E%3Cpath d='M46 15A21 21 0 1 0 52 33' fill='none' stroke='%23e2bd63' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/assets/zen.jpg">
+<link rel="preload" as="image" href="/assets/zen.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.zenrogue404.com/">
+<meta property="og:title" content="ZenRogue 404">
+<meta property="og:description" content="动则散，静则归。一个关于无常与圆满的互动页面。">
+<meta property="og:image" content="https://www.zenrogue404.com/assets/zen.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #e9dfc9;
+    --paper-deep: #d8cbb0;
+    --ink: #1c2742;
+    --ink-soft: #4a536a;
+    --gold: #c49a3e;
+    --gold-bright: #e2bd63;
+    --cyan: #8fe0ff;
+    --cyan-ink: #2f7fa3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% 45%, #f1e8d4 0%, var(--paper) 45%, var(--paper-deep) 100%);
+    color: var(--ink);
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    -webkit-user-select: none; user-select: none;
+    touch-action: none;
+  }
+  /* 纸张颗粒 */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 28px; pointer-events: none;
+  }
+  .brand { font-weight: 600; letter-spacing: .18em; font-size: 15px; }
+  .brand span { font-family: "JetBrains Mono", monospace; color: var(--gold); letter-spacing: .05em; margin-left: .3em; }
+  .controls { display: flex; gap: 10px; pointer-events: auto; }
+  .controls button {
+    font: inherit; font-size: 13px; letter-spacing: .1em;
+    background: transparent; color: var(--ink-soft);
+    border: 1px solid rgba(28,39,66,.25); border-radius: 999px;
+    padding: 6px 14px; cursor: pointer; transition: all .3s;
+  }
+  .controls button:hover { color: var(--ink); border-color: var(--ink); }
+  .controls button[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+
+  #stage {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    padding: 56px 0 130px;
+  }
+  .orb {
+    position: relative;
+    width: min(88vw, calc(100vh - 200px), 760px); aspect-ratio: 1;
+  }
+  .orb::after { /* 呼吸光晕 */
+    content: ""; position: absolute; inset: 1.5%; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 calc(var(--glow, 0) * 70px) calc(var(--glow, 0) * 14px) rgba(226,189,99,.45);
+    transition: box-shadow .2s linear;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #art { border-radius: 50%; }
+  #brush { cursor: pointer; -webkit-touch-callout: none; mix-blend-mode: screen; }
+  .hold-msg {
+    position: absolute; left: 50%; bottom: 9%; transform: translate(-50%, 6px);
+    font-size: 13px; letter-spacing: .3em; color: var(--ink); white-space: nowrap;
+    background: rgba(233,223,201,.82); padding: 5px 14px 5px 18px; border-radius: 999px;
+    opacity: 0; transition: opacity .5s, transform .5s; pointer-events: none;
+  }
+  .hold-msg.show { opacity: 1; transform: translate(-50%, 0); }
+  #fx { pointer-events: none; border-radius: 50%; }
+
+  .sys {
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .12em;
+    color: var(--ink-soft); align-self: center; margin-right: 6px; white-space: nowrap;
+  }
+  .sys b { color: var(--cyan-ink); font-weight: 400; display: inline-block; min-width: 4.5ch; text-align: right; }
+  .koan .line .cur {
+    display: inline-block; width: .45em; height: 1em; margin-left: .15em; vertical-align: -0.12em;
+    background: var(--gold); animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .koan .code { animation: flicker 7s infinite; }
+  @keyframes flicker {
+    0%, 91%, 93%, 96%, 100% { opacity: 1; transform: none; }
+    92% { opacity: .3; transform: translateX(2px); }
+    94.5% { opacity: .6; transform: translateX(-3px); color: var(--cyan-ink); }
+  }
+
+  .koan {
+    position: fixed; left: 0; right: 0; bottom: 36px; text-align: center; z-index: 4;
+    padding: 0 16px; pointer-events: none;
+  }
+  .koan .code { font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .3em; color: var(--gold); margin-bottom: 10px; }
+  .koan .line { font-size: clamp(17px, 2.4vw, 24px); letter-spacing: .25em; transition: opacity 1.2s, filter 1.2s; }
+  .koan .line.out { opacity: 0; filter: blur(6px); }
+
+
+  /* 呼吸引导 */
+  .breath {
+    position: fixed; right: 24px; bottom: 24px; z-index: 4; width: 76px; height: 76px;
+    pointer-events: none; display: grid; place-items: center;
+  }
+  .breath svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .breath .track { fill: none; stroke: rgba(28,39,66,.14); stroke-width: 1; }
+  .breath .prog {
+    fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round;
+    stroke-dasharray: 226.2; transform: rotate(-90deg); transform-origin: 40px 40px;
+  }
+  .breath .core { transform-origin: 40px 40px; }
+  .breath .word {
+    position: relative; font-size: 15px; color: var(--ink); letter-spacing: 0;
+    transition: opacity .5s, filter .5s;
+  }
+  .breath .word.swap { opacity: 0; filter: blur(3px); }
+  .breath .ripple {
+    position: absolute; inset: 2px; border-radius: 50%; border: 1px solid var(--gold); opacity: 0;
+  }
+  .breath .ripple.in  { animation: ripIn 1.6s ease-out; }
+  .breath .ripple.out { animation: ripOut 2.4s ease-out; }
+  @keyframes ripIn  { 0% { transform: scale(1.9); opacity: 0; } 40% { opacity: .55; } 100% { transform: scale(1); opacity: 0; } }
+  @keyframes ripOut { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.1); opacity: 0; } }
+  .hint {
+    position: fixed; left: 28px; bottom: 28px; z-index: 4; font-size: 12px; line-height: 2;
+    color: var(--ink-soft); letter-spacing: .15em; pointer-events: none; transition: opacity 1.5s;
+  }
+  .hint b { color: var(--ink); font-weight: 600; }
+  .hint.gone { opacity: 0; }
+
+  #flash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(240,205,120,.55), rgba(240,205,120,0) 55%);
+    transition: opacity 2.5s ease-out;
+  }
+  #flash.on { opacity: 1; transition: opacity .15s; }
+
+  @media (max-width: 640px) {
+    header { padding: 16px; }
+    .hint { left: 16px; bottom: 16px; font-size: 11px; }
+    .breath { right: 12px; bottom: 12px; transform: scale(.8); transform-origin: 100% 100%; }
+    #stage { padding: 56px 0 190px; }
+    .koan { bottom: 96px; }
+    .koan .line { letter-spacing: .12em; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">禅·逸<span>404</span></div>
+    <div class="controls">
+      <span class="sys">熵 ENTROPY <b id="entropy">0.0%</b></span>
+      <button id="soundBtn" aria-pressed="false" title="磬声">声 · 关</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <div class="orb" id="orb">
+      <canvas id="art"></canvas>
+      <canvas id="fx"></canvas>
+      <canvas id="brush"></canvas>
+      <div class="hold-msg" id="holdMsg"></div>
+    </div>
+  </div>
+  <div id="flash"></div>
+
+  <div class="koan">
+    <div class="code">ERROR 404 · NOT FOUND</div>
+    <div class="line" id="koan"><span class="cur"></span></div>
+  </div>
+
+  <div class="hint" id="hint">
+    <div><b>移动</b> · 尘埃飞散</div>
+    <div><b>静止</b> · 万物归位</div>
+    <div><b>长按不动</b> · 圆满</div>
+  </div>
+  <div class="breath" aria-hidden="true">
+    <svg viewBox="0 0 80 80">
+      <defs>
+        <radialGradient id="coreG">
+          <stop offset="0" stop-color="#e2bd63" stop-opacity=".55"/>
+          <stop offset=".7" stop-color="#e2bd63" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#e2bd63" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle class="track" cx="40" cy="40" r="36"/>
+      <circle class="core" id="breathCore" cx="40" cy="40" r="30" fill="url(#coreG)"/>
+      <circle class="prog" id="breathProg" cx="40" cy="40" r="36"/>
+    </svg>
+    <span class="ripple" id="breathRipple"></span>
+    <span class="word" id="breath">吸</span>
+  </div>
+
+<script>
+(() => {
+  const orb = document.getElementById('orb');
+  const art = document.getElementById('art');
+  const brush = document.getElementById('brush');
+  const actx = art.getContext('2d');
+  const bctx = brush.getContext('2d');
+  const fx = document.getElementById('fx');
+  const fctx = fx.getContext('2d');
+  const entropyEl = document.getElementById('entropy');
+  const koanEl = document.getElementById('koan');
+  const hintEl = document.getElementById('hint');
+  const breathEl = document.getElementById('breath');
+  const breathCore = document.getElementById('breathCore');
+  const breathProg = document.getElementById('breathProg');
+  const breathRipple = document.getElementById('breathRipple');
+  let breathLabel = '';
+  const flashEl = document.getElementById('flash');
+  const soundBtn = document.getElementById('soundBtn');
+
+  const KOANS = [
+    '你所寻之物，本不在此。',
+    '本来无一物，何处惹尘埃。',
+    '应无所住，而生其心。',
+    '一切有为法，如梦幻泡影。',
+    '迷路，亦是路。',
+    '页面不存在。存在亦不存在。',
+    '心静处，万码归一。',
+    'Not found. Nothing was lost.',
+  ];
+  let koanIdx = 0;
+
+  const N = 170;                 // 网格分辨率（N×N 个像素块）
+  const img = new Image();
+  img.src = '/assets/zen.jpg';   // 绝对路径：任意不存在的地址显示 404.html 时也能加载
+
+  let S = 0, dpr = 1, cell = 0;
+  let colors = null;             // Uint8ClampedArray rgba
+  let px, py, vx, vy, timer, active; // 粒子状态
+  let activeList = [];
+  let lastMove = performance.now();
+  let pointer = { x: 0, y: 0, t: 0, down: false, inside: false };
+  let interacted = false;
+
+  function resize() {
+    const r = orb.getBoundingClientRect();
+    S = r.width; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (const c of [art, brush, fx]) { c.width = Math.round(S * dpr); c.height = Math.round(S * dpr); }
+    actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cell = S / N;
+    // 已飞出的粒子按比例重置
+    if (px) for (const i of activeList) { px[i] = (i % N) * cell; py[i] = ((i / N) | 0) * cell; }
+  }
+
+  function init() {
+    const off = document.createElement('canvas');
+    off.width = N; off.height = N;
+    const o = off.getContext('2d');
+    o.imageSmoothingQuality = 'high';
+    o.drawImage(img, 0, 0, N, N);
+    colors = o.getImageData(0, 0, N, N).data;
+    const T = N * N;
+    px = new Float32Array(T); py = new Float32Array(T);
+    vx = new Float32Array(T); vy = new Float32Array(T);
+    timer = new Float32Array(T); active = new Uint8Array(T);
+    resize();
+    countCircle();
+    buildHaloMask();
+    setTimeout(() => typeKoan(KOANS[0]), 600);
+    requestAnimationFrame(loop);
+  }
+
+  const inCircle = (gx, gy) => {
+    const dx = gx - N / 2 + .5, dy = gy - N / 2 + .5;
+    return dx * dx + dy * dy < (N * 0.47) ** 2;
+  };
+
+  function wake(i, kx, ky, t) {
+    if (!active[i]) {
+      active[i] = 1; activeList.push(i);
+      px[i] = (i % N) * cell; py[i] = ((i / N) | 0) * cell;
+      vx[i] = 0; vy[i] = 0;
+    }
+    vx[i] += kx; vy[i] += ky; timer[i] = Math.max(timer[i], t);
+  }
+
+  // 扰动：鼠标经过之处，像素块像数据一样向右飘散
+  function disturb(x, y, dx, dy) {
+    const speed = Math.hypot(dx, dy);
+    if (speed < 1.5 || speed > 90) return;   // 光标刚进入页面时的大跳跃不算
+    if (speed > 30) { dx *= 30 / speed; dy *= 30 / speed; }
+    const R = Math.min(26 + Math.min(speed, 30) * 1.8, 80) * (S / 700);
+    const gx0 = Math.max(0, ((x - R) / cell) | 0), gx1 = Math.min(N - 1, ((x + R) / cell) | 0);
+    const gy0 = Math.max(0, ((y - R) / cell) | 0), gy1 = Math.min(N - 1, ((y + R) / cell) | 0);
+    for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+      if (!inCircle(gx, gy)) continue;
+      const cx = (gx + .5) * cell - x, cy = (gy + .5) * cell - y;
+      const d = Math.hypot(cx, cy);
+      if (d > R) continue;
+      const f = 1 - d / R;
+      if (Math.random() > f * 0.55) continue;
+      const i = gy * N + gx;
+      wake(i,
+        dx * 0.18 * f + (0.6 + Math.random() * 1.8) * f * 2,   // 向右的“数据风”
+        dy * 0.18 * f + (Math.random() - .5) * 1.2 * f,
+        40 + Math.random() * 60);
+    }
+  }
+
+  // 环境：右半边的像素偶尔自行剥落（对应原画的数字化消散）
+  function ambient() {
+    for (let k = 0; k < 3; k++) {
+      const gx = (N * (0.5 + Math.random() * 0.25)) | 0;
+      const gy = (N * (0.12 + Math.random() * 0.6)) | 0;
+      if (!inCircle(gx, gy)) continue;
+      const i = gy * N + gx;
+      const c = colors[i * 4] + colors[i * 4 + 1] + colors[i * 4 + 2];
+      if (c > 300) continue;     // 只剥落深色墨块
+      wake(i, 0.4 + Math.random() * 1.2, (Math.random() - .5) * .2, 50 + Math.random() * 80);
+    }
+  }
+
+  let recalling = 0; // >0 时强制快速归位（圆满后）
+
+  function step() {
+    const still = performance.now() - lastMove > 900 || recalling > 0 || (med.holding && !med.broken);
+    if (recalling > 0) recalling--;
+    const keep = [];
+    for (const i of activeList) {
+      const hx = (i % N) * cell, hy = ((i / N) | 0) * cell;
+      timer[i]--;
+      if (still && timer[i] <= 0 || recalling > 0) {
+        // 归位：缓动回到原处
+        const k = recalling > 0 ? 0.14 : 0.06;
+        vx[i] *= 0.7; vy[i] *= 0.7;
+        px[i] += (hx - px[i]) * k + vx[i];
+        py[i] += (hy - py[i]) * k + vy[i];
+        if (Math.abs(px[i] - hx) < 0.4 && Math.abs(py[i] - hy) < 0.4) { active[i] = 0; continue; }
+      } else {
+        vx[i] *= 0.965; vy[i] *= 0.965;
+        vy[i] += Math.sin((px[i] + performance.now() * 0.05) * 0.02) * 0.01;
+        px[i] += vx[i]; py[i] += vy[i];
+      }
+      keep.push(i);
+    }
+    activeList = keep;
+  }
+
+  function draw(now) {
+    actx.clearRect(0, 0, S, S);
+    actx.drawImage(img, 0, 0, S, S);
+    if (!activeList.length) return;
+    const c = cell + 0.6;
+    // 空洞：原位留下纸色
+    actx.fillStyle = '#e6dcc4';
+    for (const i of activeList) actx.fillRect((i % N) * cell, ((i / N) | 0) * cell, c, c);
+    // 飞散的像素块；右半边的一部分化为 0 / 1
+    const half = S * 0.5;
+    actx.font = `${Math.max(7, cell * 3)}px "JetBrains Mono", monospace`;
+    actx.textBaseline = 'top';
+    for (const i of activeList) {
+      const j = i * 4;
+      const h = (Math.imul(i, 2654435761) >>> 0) % 7;
+      if (h === 0 && (i % N) * cell > half) {
+        actx.fillStyle = (i & 2) ? 'rgba(143,224,255,.95)' : 'rgba(226,189,99,.95)';
+        actx.fillText((i >> 2) & 1 ? '1' : '0', px[i], py[i]);
+      } else {
+        actx.fillStyle = `rgb(${colors[j]},${colors[j + 1]},${colors[j + 2]})`;
+        actx.fillRect(px[i], py[i], c, c);
+      }
+    }
+  }
+
+  // ---------- 故障切片（glitch） ----------
+  let glitchT = 0, nextGlitch = performance.now() + 3000;
+  function glitch(now) {
+    if (now > nextGlitch) { glitchT = 6 + (Math.random() * 8 | 0); nextGlitch = now + 2500 + Math.random() * 5000; }
+    if (glitchT <= 0) return;
+    glitchT--;
+    actx.save();
+    actx.setTransform(1, 0, 0, 1, 0, 0);
+    const W = art.width;
+    const n = 2 + (Math.random() * 4 | 0);
+    for (let k = 0; k < n; k++) {
+      const y = W * (0.15 + Math.random() * 0.7);
+      const h = W * (0.004 + Math.random() * 0.02);
+      const x = W * (0.5 + Math.random() * 0.1);
+      const w = W * 0.95 - x;
+      const shift = (Math.random() - 0.3) * W * 0.05;
+      actx.drawImage(art, x, y, w, h, x + shift, y, w, h);
+      actx.globalCompositeOperation = 'screen';
+      actx.fillStyle = 'rgba(143,224,255,.22)';
+      actx.fillRect(x + shift + W * 0.006, y, w, h);
+      actx.globalCompositeOperation = 'multiply';
+      actx.fillStyle = 'rgba(220,90,80,.18)';
+      actx.fillRect(x + shift - W * 0.006, y, w, h * 0.5);
+      actx.globalCompositeOperation = 'source-over';
+    }
+    actx.restore();
+  }
+
+  // ---------- 电路脉冲 ----------
+  // 在右半边生成正交走线（归一化坐标），光点沿线流动
+  const circuits = [];
+  (function genCircuits() {
+    const g = 1 / 64;
+    const ok = (x, y) => (x - .5) ** 2 + (y - .5) ** 2 < .44 ** 2 && x > .5;
+    for (let n = 0; n < 34; n++) {
+      let x = .52 + Math.random() * .3, y = .14 + Math.random() * .74;
+      x = Math.round(x / g) * g; y = Math.round(y / g) * g;
+      if (!ok(x, y)) { n--; continue; }
+      const pts = [[x, y]];
+      let dir = Math.random() < .6 ? [1, 0] : [0, Math.random() < .5 ? 1 : -1];
+      const segs = 3 + (Math.random() * 6 | 0);
+      for (let s = 0; s < segs; s++) {
+        const len = (2 + (Math.random() * 7 | 0)) * g;
+        const nx = x + dir[0] * len, ny = y + dir[1] * len;
+        if (!ok(nx, ny)) break;
+        x = nx; y = ny; pts.push([x, y]);
+        if (dir[0]) dir = [0, Math.random() < .5 ? 1 : -1];
+        else dir = Math.random() < .25 ? [-1, 0] : [1, 0];
+        if (Math.random() < .2) dir = [1, dir[1] || (Math.random() < .5 ? 1 : -1)]; // 45° 斜线
+      }
+      if (pts.length < 3) { n--; continue; }
+      let L = 0; const acc = [0];
+      for (let k = 1; k < pts.length; k++) { L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); acc.push(L); }
+      circuits.push({ pts, acc, L });
+    }
+  })();
+
+  function pointAt(c, d) {
+    d = Math.max(0, Math.min(c.L, d));
+    let k = 1; while (k < c.acc.length - 1 && c.acc[k] < d) k++;
+    const a = c.pts[k - 1], b = c.pts[k];
+    const seg = c.acc[k] - c.acc[k - 1] || 1, t = (d - c.acc[k - 1]) / seg;
+    return [(a[0] + (b[0] - a[0]) * t) * S, (a[1] + (b[1] - a[1]) * t) * S];
+  }
+
+  const pulses = [];
+  function spawnPulse(c, fast) {
+    c = c || circuits[Math.random() * circuits.length | 0];
+    pulses.push({ c, d: 0, sp: (fast ? .012 : .004 + Math.random() * .004), cyan: Math.random() < .55 });
+  }
+  function nearestCircuit(x, y) {
+    const nx = x / S, ny = y / S; let best = null, bd = .1;
+    for (const c of circuits) for (const p of c.pts) {
+      const d = Math.hypot(p[0] - nx, p[1] - ny);
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best;
+  }
+
+  let scanY = -1;
+  function fxFrame(now) {
+    fctx.clearRect(0, 0, S, S);
+    const u = S / 700;
+
+    // 流动光点 + 被点亮的走线
+    if (Math.random() < 0.035) spawnPulse();
+    for (let k = pulses.length - 1; k >= 0; k--) {
+      const p = pulses[k];
+      p.d += p.sp;
+      const life = Math.min(1, p.d / .05, (p.c.L + .12 - p.d) / .12);
+      if (life <= 0) { pulses.splice(k, 1); continue; }
+      const col = p.cyan ? '143,224,255' : '226,189,99';
+      fctx.lineWidth = 1 * u; fctx.lineCap = 'round';
+      fctx.strokeStyle = `rgba(${col},${0.18 * life})`;
+      fctx.beginPath();
+      p.c.pts.forEach(([x, y], i) => i ? fctx.lineTo(x * S, y * S) : fctx.moveTo(x * S, y * S));
+      fctx.stroke();
+      // 尾迹
+      const T = 0.09;
+      for (let s = 0; s < 10; s++) {
+        const a = pointAt(p.c, p.d - T * s / 10), b = pointAt(p.c, p.d - T * (s + 1) / 10);
+        fctx.strokeStyle = `rgba(${col},${(1 - s / 10) * 0.9 * life})`;
+        fctx.lineWidth = (2.2 - s * 0.15) * u;
+        fctx.beginPath(); fctx.moveTo(a[0], a[1]); fctx.lineTo(b[0], b[1]); fctx.stroke();
+      }
+      if (p.d <= p.c.L) {
+        const [hx, hy] = pointAt(p.c, p.d);
+        fctx.shadowColor = `rgba(${col},1)`; fctx.shadowBlur = 10 * u;
+        fctx.fillStyle = `rgba(${col},${life})`;
+        fctx.beginPath(); fctx.arc(hx, hy, 2.4 * u, 0, Math.PI * 2); fctx.fill();
+        fctx.shadowBlur = 0;
+      } else {
+        // 抵达终点：焊盘闪一下
+        const [ex, ey] = pointAt(p.c, p.c.L);
+        fctx.strokeStyle = `rgba(${col},${life})`; fctx.lineWidth = 1.2 * u;
+        fctx.beginPath(); fctx.arc(ex, ey, (3 + (1 - life) * 6) * u, 0, Math.PI * 2); fctx.stroke();
+      }
+    }
+
+    // 扫描带：每隔几秒从上到下扫过右半边
+    if (scanY < 0 && Math.random() < 0.004) scanY = S * 0.05;
+    if (scanY >= 0) {
+      const grd = fctx.createLinearGradient(S * .5, 0, S * .97, 0);
+      grd.addColorStop(0, 'rgba(143,224,255,0)');
+      grd.addColorStop(.25, 'rgba(143,224,255,.35)');
+      grd.addColorStop(1, 'rgba(143,224,255,.05)');
+      fctx.fillStyle = grd;
+      fctx.fillRect(S * .5, scanY, S * .47, 1.2 * u);
+      fctx.fillStyle = 'rgba(143,224,255,.05)';
+      fctx.fillRect(S * .5, scanY - 18 * u, S * .47, 18 * u);
+      scanY += 2.2 * u;
+      if (scanY > S * .95) scanY = -1;
+    }
+
+  }
+
+  let circleCells = 0;
+  function countCircle() { for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) if (inCircle(gx, gy)) circleCells++; }
+  let shownEntropy = 0;
+  function updateEntropy() {
+    const e = activeList.length / circleCells * 100;
+    shownEntropy += (e - shownEntropy) * 0.15;
+    entropyEl.textContent = (shownEntropy < 0.05 ? 0 : shownEntropy).toFixed(1) + '%';
+  }
+
+  // ---------- 呼吸 ----------
+  const IN = 4000, OUT = 6000;
+  function breath(now) {
+    const t = now % (IN + OUT);
+    const g = t < IN ? t / IN : 1 - (t - IN) / OUT;
+    const eased = 0.5 - 0.5 * Math.cos(g * Math.PI);
+    orb.style.setProperty('--glow', (0.15 + eased * 0.85).toFixed(3));
+    // 中心光团随呼吸胀缩；外圈进度环走完一个阶段
+    breathCore.style.transform = `scale(${(0.35 + eased * 0.65).toFixed(3)})`;
+    const frac = t < IN ? t / IN : (t - IN) / OUT;
+    breathProg.style.strokeDashoffset = (226.2 * (1 - frac)).toFixed(1);
+    const label = t < IN ? '吸' : '呼';
+    if (breathLabel !== label) {
+      breathLabel = label;
+      breathEl.classList.add('swap');
+      setTimeout(() => { breathEl.textContent = label; breathEl.classList.remove('swap'); }, 350);
+      breathRipple.className = 'ripple';
+      void breathRipple.offsetWidth;          // 重启动画
+      breathRipple.className = 'ripple ' + (label === '吸' ? 'in' : 'out');
+    }
+  }
+
+  // ---------- 长按入定 ----------
+  // 按住不动：原画中那圈金箔光环本身沿圆周逐段亮起；中途一动，亮起处化作金屑剥落退回
+  const HALO = { x: 0.497, y: 0.362, r: 0.292 };   // 原画金色光环（归一化坐标）
+  const HOLD_MS = 5000, MOVE_TOL = 14;
+  const med = { holding: false, broken: false, finished: false, prog: 0, sx: 0, sy: 0, t0: 0, done: 0, flakes: [], hint: 0 };
+  const holdMsg = document.getElementById('holdMsg');
+  function setMsg(t) {
+    if (t) holdMsg.textContent = t;
+    holdMsg.classList.toggle('show', !!t);
+  }
+  const A0 = -Math.PI / 2;
+  const TAU = Math.PI * 2;
+
+  // 从原图提取光环上的金色笔触，做成发光蒙版；同时按角度记录金色像素位置，供金屑取样
+  let haloMask = null, haloBlur = null;
+  const BINS = 120, goldBins = Array.from({ length: BINS }, () => []);
+  function buildHaloMask() {
+    const M = 512;
+    const c = document.createElement('canvas'); c.width = c.height = M;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, M, M);
+    const d = x.getImageData(0, 0, M, M), p = d.data;
+    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+      const k = (j * M + i) * 4;
+      const nx = i / M - HALO.x, ny = j / M - HALO.y;
+      const edge = Math.abs(Math.hypot(nx, ny) / HALO.r - 1);
+      const r = p[k], g = p[k + 1], b = p[k + 2];
+      const sat = (r - b) / Math.max(r, 1);            // 金色饱和度：金箔约 0.6，米色纸纹约 0.2
+      let a = 0;
+      if (edge < 0.2 && sat > 0.36 && r > 90) {
+        a = Math.min(1, (sat - 0.36) * 4) * Math.max(0, Math.min(1, 1 - (edge - 0.12) / 0.08));
+      }
+      // 亮度跟随原笔触的明暗，保留金箔的斑驳
+      const lum = Math.min(1, (r + g) / 400);
+      p[k] = 255; p[k + 1] = 178 + 42 * lum; p[k + 2] = 72 + 48 * lum; p[k + 3] = a * 255 * (0.6 + 0.4 * lum);
+      if (a > 0.5 && (i + j) % 3 === 0) {
+        let ang = Math.atan2(ny, nx) - A0; ang = ((ang % TAU) + TAU) % TAU;
+        goldBins[Math.floor(ang / TAU * BINS) % BINS].push([i / M, j / M]);
+      }
+    }
+    x.putImageData(d, 0, 0);
+    haloMask = c;
+    const bl = document.createElement('canvas'); bl.width = bl.height = M;
+    const y = bl.getContext('2d'); y.filter = 'blur(4px)'; y.drawImage(c, 0, 0);
+    haloBlur = bl;
+  }
+  function goldAt(frac) {
+    const bin = goldBins[Math.max(0, Math.min(BINS - 1, Math.floor(frac * BINS)))];
+    if (!bin.length) return null;
+    const q = bin[Math.random() * bin.length | 0];
+    return [q[0] * S, q[1] * S];
+  }
+
+  // 画蒙版的一个扇区 [f0, f1]（0..1 为从顶部顺时针一整圈），前端羽化
+  function drawHalo(f0, f1, a, glow, feather = 0.035) {
+    if (!haloMask || f1 <= f0) return;
+    const cx = HALO.x * S, cy = HALO.y * S, R = HALO.r * S * 1.5;
+    const slice = (s0, s1, alpha) => {
+      if (s1 <= s0 || alpha <= 0) return;
+      bctx.save();
+      if (s1 - s0 < 0.999) {
+        bctx.beginPath(); bctx.moveTo(cx, cy);
+        bctx.arc(cx, cy, R, A0 + s0 * TAU, A0 + s1 * TAU); bctx.closePath(); bctx.clip();
+      }
+      bctx.globalAlpha = alpha * glow; bctx.drawImage(haloBlur, 0, 0, S, S);
+      bctx.globalAlpha = alpha; bctx.drawImage(haloMask, 0, 0, S, S);
+      bctx.restore();
+    };
+    const fe = Math.min(feather, f1 - f0);
+    const n = 8;
+    if (f1 - f0 < 0.999) {
+      // 起点也羽化，避免一条硬边
+      const fs = Math.min(0.015, (f1 - f0) / 3);
+      for (let i = 0; i < n; i++) slice(f0 + fs * i / n, f0 + fs * (i + 1) / n, a * (i + 0.5) / n);
+      f0 += fs;
+    }
+    slice(f0, f1 - fe, a);
+    for (let i = 0; i < n; i++) {
+      slice(f1 - fe + fe * i / n, f1 - fe + fe * (i + 1) / n, a * (1 - (i + 0.5) / n));
+    }
+  }
+
+  function shed(from, to) {
+    // 退回：从刚熄灭的那段笔触上剥落金屑，随"数据风"向右飘
+    const n = Math.ceil((from - to) * 220);
+    for (let i = 0; i < n; i++) {
+      const q = goldAt(to + Math.random() * (from - to));
+      if (!q) continue;
+      med.flakes.push({ x: q[0], y: q[1], vx: 0.4 + Math.random() * 1.4, vy: (Math.random() - .6) * 0.6, life: 1, s: 0.8 + Math.random() * 1.8, tw: Math.random() * 6 });
+    }
+  }
+
+  function complete() {
+    med.finished = true;
+    med.done = 150;
+    med.prog = 0;
+    setMsg('');
+    enlighten();
+  }
+
+  function meditateFrame(dt) {
+    const m = med, u = S / 700, now = performance.now();
+    if (m.holding && !m.broken && !m.finished) {
+      m.prog = Math.min(1, m.prog + dt / HOLD_MS);
+      if (m.prog >= 1) complete();
+    } else if (m.prog > 0) {
+      const before = m.prog;
+      m.prog = Math.max(0, m.prog - dt / (m.broken ? 1300 : 2600));
+      shed(before, m.prog);
+    }
+    m.hint += ((m.holding && !m.finished && !m.broken ? 1 : 0) - m.hint) * 0.08;
+
+    bctx.clearRect(0, 0, S, S);
+
+    // 按住时：整圈光环隐隐透出，随呼吸般微微起伏，提示目标
+    if (m.hint > 0.01) drawHalo(0, 1, 0.13 * m.hint * (0.8 + 0.2 * Math.sin(now / 500)), 0.6, 0.0001);
+
+    // 已亮起的部分：金箔发光，微微闪烁
+    if (m.prog > 0) {
+      const shimmer = 0.88 + 0.12 * Math.sin(now / 260);
+      drawHalo(0, m.prog, shimmer, 0.6);
+      if (m.holding && !m.broken) {
+        // 前端：柔和的光晕与零星闪点
+        const a = A0 + m.prog * TAU;
+        const tx = (HALO.x + Math.cos(a) * HALO.r) * S, ty = (HALO.y + Math.sin(a) * HALO.r) * S;
+        const g = bctx.createRadialGradient(tx, ty, 0, tx, ty, 26 * u);
+        g.addColorStop(0, 'rgba(255,236,180,.55)');
+        g.addColorStop(1, 'rgba(255,220,140,0)');
+        bctx.fillStyle = g;
+        bctx.beginPath(); bctx.arc(tx, ty, 26 * u, 0, TAU); bctx.fill();
+        for (let k = 0; k < 2; k++) {
+          const q = goldAt(Math.max(0, m.prog - Math.random() * 0.03));
+          if (q) med.flakes.push({ x: q[0], y: q[1], vx: (Math.random() - .5) * 0.4, vy: -0.2 - Math.random() * 0.5, life: 0.8, s: 0.8 + Math.random() * 1.2, tw: Math.random() * 6 });
+        }
+      }
+      // 按压点：一个慢慢收紧的细圈
+      if (m.holding && !m.broken) {
+        bctx.strokeStyle = `rgba(226,189,99,${0.25 + 0.35 * m.prog})`;
+        bctx.lineWidth = 1 * u;
+        bctx.beginPath(); bctx.arc(m.sx, m.sy, (6 + 16 * (1 - m.prog)) * u, 0, TAU); bctx.stroke();
+      }
+    }
+
+    // 圆满：整圈金箔大亮，光晕向外微微晕开，再缓缓隐去
+    if (m.done > 0) {
+      m.done--;
+      const k = m.done / 150, e = k * k * (3 - 2 * k);
+      drawHalo(0, 1, Math.min(1, e * 1.3), 0.9, 0.0001);
+      const sc = 1 + (1 - k) * 0.06, cx = HALO.x * S, cy = HALO.y * S;
+      bctx.save();
+      bctx.globalAlpha = 0.4 * e;
+      bctx.translate(cx, cy); bctx.scale(sc, sc); bctx.translate(-cx, -cy);
+      bctx.drawImage(haloBlur, 0, 0, S, S);
+      bctx.restore();
+    }
+
+    // 金屑：柔光小点，闪烁着飘散
+    for (let i = m.flakes.length - 1; i >= 0; i--) {
+      const f = m.flakes[i];
+      f.x += f.vx * u; f.y += f.vy * u; f.vy += 0.012; f.vx *= 0.992; f.life -= 0.014;
+      if (f.life <= 0) { m.flakes.splice(i, 1); continue; }
+      const tw = 0.6 + 0.4 * Math.sin(now / 90 + f.tw);
+      bctx.fillStyle = `rgba(255,222,140,${f.life * tw})`;
+      bctx.beginPath(); bctx.arc(f.x, f.y, f.s * u * 0.7, 0, TAU); bctx.fill();
+    }
+  }
+
+  function enlighten() {
+    recalling = 90;
+    for (const i of activeList) timer[i] = 0;
+    flashEl.classList.add('on');
+    setTimeout(() => flashEl.classList.remove('on'), 180);
+    for (const c of circuits) spawnPulse(c, true);   // 全部电路同时点亮
+    glitchT = 10;
+    nextKoan();
+    bell();
+  }
+
+  // 偈语以终端打字的方式出现
+  let typing = 0;
+  function typeKoan(text) {
+    const id = ++typing;
+    const chars = [...text];
+    let k = 0;
+    koanEl.classList.remove('out');
+    (function tick() {
+      if (id !== typing) return;
+      koanEl.innerHTML = '';
+      koanEl.append(chars.slice(0, k).join(''));
+      const cur = document.createElement('span'); cur.className = 'cur';
+      koanEl.append(cur);
+      if (k++ < chars.length) setTimeout(tick, 70 + Math.random() * 90);
+    })();
+  }
+  function nextKoan() {
+    koanEl.classList.add('out');
+    setTimeout(() => {
+      koanIdx = (koanIdx + 1 + Math.floor(Math.random() * (KOANS.length - 1))) % KOANS.length;
+      typeKoan(KOANS[koanIdx]);
+    }, 1200);
+  }
+
+  // ---------- 磬声（WebAudio 合成） ----------
+  let audio = null, soundOn = false;
+  function bell() {
+    if (!soundOn) return;
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime, f = 196;
+    const master = audio.createGain(); master.gain.value = 0.22; master.connect(audio.destination);
+    [[1, 1, 7], [2.76, .5, 4.5], [5.4, .25, 3], [8.93, .12, 2]].forEach(([m, amp, dur]) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f * m; o.type = 'sine';
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(amp, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur);
+    });
+  }
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.setAttribute('aria-pressed', soundOn);
+    soundBtn.textContent = soundOn ? '声 · 开' : '声 · 关';
+    if (soundOn) bell();
+  });
+
+  // ---------- 输入 ----------
+  function local(e) {
+    const r = brush.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function firstTouch() {
+    if (interacted) return;
+    interacted = true;
+    setTimeout(() => hintEl.classList.add('gone'), 6000);
+  }
+
+  window.addEventListener('pointermove', e => {
+    const p = local(e);
+    const dx = p.x - pointer.x, dy = p.y - pointer.y;
+    pointer.x = p.x; pointer.y = p.y;
+    pointer.inside = p.x >= 0 && p.y >= 0 && p.x <= S && p.y <= S;
+    const sp = Math.hypot(dx, dy);
+    if (pointer.inside && !pointer.down && p.x > S * .5 && sp > 2) {
+      if (Math.random() < 0.12) spawnPulse(nearestCircuit(p.x, p.y));
+      if (sp > 25 && glitchT <= 0 && Math.random() < 0.2) glitchT = 5;
+    }
+    if (pointer.down && !med.broken && !med.finished) {
+      // 入定中：移动超出容差即"心动"
+      if (Math.hypot(p.x - med.sx, p.y - med.sy) > MOVE_TOL) {
+        med.broken = true;
+        setMsg('心动了 · 松手重来');
+        glitchT = 8;
+      }
+    }
+    if (!pointer.down || med.broken) {
+      if (Math.hypot(dx, dy) > 1.5) { lastMove = performance.now(); firstTouch(); }
+      if (e.pointerType === 'mouse' || med.broken) disturb(p.x, p.y, dx, dy);
+    }
+  });
+  brush.addEventListener('pointerdown', e => {
+    try { brush.setPointerCapture(e.pointerId); } catch (_) {}
+    const p = local(e);
+    pointer.down = true; pointer.x = p.x; pointer.y = p.y;
+    Object.assign(med, { holding: true, broken: false, finished: false, sx: p.x, sy: p.y, t0: performance.now() });
+    setMsg('守住 · 勿动');
+    firstTouch();
+  });
+  function release(e) {
+    if (!pointer.down) return;
+    pointer.down = false;
+    med.holding = false;
+    setMsg('');
+    // 触屏轻点：涟漪扰动
+    if (e.pointerType !== 'mouse' && performance.now() - med.t0 < 300 && !med.finished) {
+      const p = local(e);
+      for (let a = 0; a < 12; a++) {
+        const ang = a / 12 * Math.PI * 2;
+        disturb(p.x, p.y, Math.cos(ang) * 18, Math.sin(ang) * 18);
+      }
+      lastMove = performance.now();
+    }
+  }
+  brush.addEventListener('pointerup', release);
+  brush.addEventListener('pointercancel', release);
+  brush.addEventListener('contextmenu', e => e.preventDefault());
+
+  window.addEventListener('resize', resize);
+
+  // ---------- 主循环 ----------
+  let lastNow = 0;
+  function loop(now) {
+    const calm = med.holding && !med.broken;
+    if (!calm && Math.random() < 0.5) ambient();
+    step();
+    draw(now);
+    glitch(now);
+    fxFrame(now);
+    updateEntropy();
+    breath(now);
+    meditateFrame(Math.min(50, now - (lastNow || now)));
+    lastNow = now;
+    requestAnimationFrame(loop);
+  }
+
+  // 定期换一句偈语
+  setInterval(nextKoan, 18000);
+
+  img.onload = init;
+})();
+</script>
+</body>
+</html>
